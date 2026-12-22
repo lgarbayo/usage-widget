@@ -1,30 +1,72 @@
 # Usage Widget
 
-Mini app para la bandeja del sistema de Windows que muestra el uso de todas las cuentas conectadas a T3 Code (Claude, Antigravity, etc.) en un solo sitio.
+Mini app para la bandeja del sistema que muestra el uso de todas las cuentas conectadas a T3 Code (Claude, Antigravity, etc.) en un solo sitio. Funciona en Windows, Linux y macOS.
 
 ## Qué hace
 
-- **Icono en la bandeja**: muestra el porcentaje más alto de todas las cuentas. Verde (<70%), amarillo (70–89%), rojo (≥90%), gris si T3 Code está cerrado.
+- **Icono en la bandeja** (en Mac, en la barra de menús): muestra el porcentaje más alto de todas las cuentas. Verde (<70%), amarillo (70–89%), rojo (≥90%), gris si T3 Code está cerrado.
 - **Al pasar el ratón**: resumen de una línea por cuenta (`Claude-74: 0% ses. · 17% sem.`).
 - **Al hacer clic**: panel con una barra por cada límite (sesión, semanal…) y cuánto falta para el reinicio.
-- **Notificaciones de Windows** al pasar del 80% y del 95% (una vez por ventana de uso).
-- **Clic derecho**: Actualizar ahora · Iniciar con Windows · Salir.
+- **Notificaciones** al pasar del 80% y del 95% (una vez por ventana de uso).
+- **Clic derecho**: Actualizar ahora · Iniciar con Windows / con la sesión · Salir.
 - Se actualiza cada minuto.
+
+## Instalar
+
+En los tres sistemas hace falta T3 Code abierto, con "acceso al uso" activado en cada cuenta.
+
+### Windows
+
+Requiere .NET Framework 4.x (viene con Windows). Ejecuta `build.cmd`, que usa el compilador de C# incluido en .NET Framework, y haz doble clic en el `T3UsageTray.exe` que genera.
+
+### Linux
+
+No hay que compilar nada, solo ejecutarlo:
+
+```sh
+./linux/t3_usage_tray.py &
+```
+
+Usa el Python del sistema (3.9 o posterior) con GTK 3 y Cairo, que muchos escritorios ya traen. Si faltan:
+
+| Distribución | Paquetes |
+| --- | --- |
+| Arch, Manjaro | `sudo pacman -S python-gobject python-cairo gtk3` |
+| Debian, Ubuntu | `sudo apt install python3-gi python3-cairo gir1.2-gtk-3.0` |
+| Fedora | `sudo dnf install python3-gobject python3-cairo gtk3` |
+
+**En GNOME** la bandeja la pone la extensión [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) (Ubuntu y Manjaro ya la incluyen), y se comporta algo distinto: un clic abre el menú, que por eso enseña también el uso; el panel se abre con doble clic, con el botón central o pulsando cualquier cuenta. No hay resumen al pasar el ratón.
+
+Si mueves el fichero de sitio, desactiva y vuelve a activar **Iniciar con la sesión**.
+
+### macOS
+
+Requiere macOS 12 o posterior y las Command Line Tools de Xcode (`xcode-select --install`).
+
+```sh
+./macos/build.sh
+open macos/T3UsageTray.app
+```
+
+Puedes mover `T3UsageTray.app` a Aplicaciones; hazlo antes de activar **Iniciar con la sesión**. La primera vez macOS pide permiso para las notificaciones.
 
 ## Cómo obtiene los datos
 
-Lee las mismas cifras que T3 Code ya recoge, pidiéndoselas a su servidor local (`127.0.0.1:3773`) por WebSocket (`server.getConfig`). Para ello crea con la CLI de T3 Code (`t3 auth session issue`) un token de **solo lectura** (`orchestration:read`) llamado "Bandeja de uso", válido un año, y lo guarda en `%APPDATA%\T3UsageTray\token.txt`. Si caduca, pide otro automáticamente.
+Lee las mismas cifras que T3 Code ya recoge, pidiéndoselas a su servidor local (`127.0.0.1:3773`) por WebSocket (`server.getConfig`). Para ello crea con la CLI de T3 Code (`t3 auth session issue`) un token de **solo lectura** (`orchestration:read`) llamado "Bandeja de uso", válido un año, y lo guarda en:
 
-Requisitos:
-- Windows con .NET Framework 4.x (viene con Windows).
-- T3 Code abierto, con "acceso al uso" activado en cada cuenta.
+- Windows: `%APPDATA%\T3UsageTray\token.txt`
+- Linux: `~/.config/t3-usage-tray/token.txt`
+- macOS: `~/Library/Application Support/T3UsageTray/token.txt`
 
-> Usa funciones internas de T3 Code, no una API pública. Si una actualización las cambia, el icono mostrará "error" y habrá que ajustar el código.
+Si caduca, pide otro automáticamente.
 
-## Compilar
+> Usa funciones internas de T3 Code, no una API pública. Si una actualización las cambia, el icono mostrará "error" y habrá que ajustar el código, que está repetido en las tres versiones: `T3UsageTray.cs`, `linux/t3_usage_tray.py` y `macos/T3Client.swift`.
 
-No hace falta instalar nada: ejecuta `build.cmd`, que usa el compilador de C# incluido en .NET Framework y genera `T3UsageTray.exe`.
+## Desarrollo
 
-## Ejecutar
+Las versiones de Linux y macOS aceptan `--print`, que escribe el uso en la terminal y termina. `tests/test_client.py` lo aprovecha para probarlas contra un T3 Code simulado:
 
-Doble clic en `T3UsageTray.exe`. Para que arranque solo, clic derecho en el icono → **Iniciar con Windows**.
+```sh
+python3 tests/test_client.py linux/t3_usage_tray.py
+python3 tests/test_client.py macos/T3UsageTray.app/Contents/MacOS/T3UsageTray
+```

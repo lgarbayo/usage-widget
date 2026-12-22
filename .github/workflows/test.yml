@@ -1,0 +1,28 @@
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tests/test_client.py linux/t3_usage_tray.py
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-26-intel]  # Apple Silicon e Intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./macos/build.sh
+      - run: python3 tests/test_client.py macos/T3UsageTray.app/Contents/MacOS/T3UsageTray
+      - name: Arranca y sigue viva
+        run: |
+          open macos/T3UsageTray.app
+          sleep 10
+          pgrep -x T3UsageTray
