@@ -300,6 +300,10 @@ def level(value):
     return "crit" if value >= 90 else "warn" if value >= 70 else "ok"
 
 
+# El menú lo dibuja el escritorio y solo admite texto: el color va en un emoji.
+DOTS = {"ok": "🟢", "warn": "🟡", "crit": "🔴"}
+
+
 if __name__ == "__main__" and "--print" in sys.argv[1:]:
     snapshot = fetch()
     print(snapshot.message or summary(snapshot))
@@ -702,7 +706,8 @@ class App(Gtk.Application):
                         entries.append(("    Sin permiso para leer el uso", self.show_panel, None))
                     for w in a.windows:
                         filled = min(max(math.ceil(w.used_percent / 10), 0), 10)
-                        text = f"    {'▰' * filled}{'▱' * (10 - filled)}  {percent(w.used_percent)}  {window_label(w)}"
+                        text = (f"    {DOTS[level(w.used_percent)]}  {'▰' * filled}{'▱' * (10 - filled)}"
+                                f"  {percent(w.used_percent)}  {window_label(w)}")
                         entries.append((" · ".join(filter(None, (text, resets_text(w.resets_at)))),
                                         self.show_panel, None))
             entries.append((None, None, None))
