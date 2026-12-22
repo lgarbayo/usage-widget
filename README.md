@@ -2,6 +2,12 @@
 
 Mini app para la bandeja del sistema que muestra el uso de todas las cuentas conectadas a T3 Code (Claude, Antigravity, etc.) en un solo sitio. Funciona en Windows, Linux y macOS.
 
+| Windows | macOS | Linux |
+| :---: | :---: | :---: |
+| <img src="docs/windows.png" width="270" alt="Panel en Windows: una barra de uso por cada límite, encima de la barra de tareas"> | <img src="docs/macos.png" width="270" alt="Panel en macOS, desplegado desde el icono de la barra de menús"> | <img src="docs/linux.png" width="270" alt="Panel en Linux (GNOME), debajo del icono de la bandeja"> |
+
+<sub>Las cuentas y los porcentajes de las capturas son inventados.</sub>
+
 ## Qué hace
 
 - **Icono en la bandeja** (en Mac, en la barra de menús): muestra el porcentaje más alto de todas las cuentas. Verde (<70%), amarillo (70–89%), rojo (≥90%), gris si T3 Code está cerrado.
@@ -36,6 +42,8 @@ Usa el Python del sistema (3.9 o posterior) con GTK 3 y Cairo, que muchos escrit
 | Fedora | `sudo dnf install python3-gobject python3-cairo gtk3` |
 
 **En GNOME** la bandeja la pone la extensión [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) (Ubuntu y Manjaro ya la incluyen), y se comporta algo distinto: un clic abre el menú, que por eso enseña también el uso; el panel se abre con doble clic, con el botón central o pulsando cualquier cuenta. No hay resumen al pasar el ratón.
+
+<img src="docs/linux-menu-gnome.png" width="390" alt="Menú en GNOME, con el uso de cada cuenta y las opciones de la app">
 
 Si mueves el fichero de sitio, desactiva y vuelve a activar **Iniciar con la sesión**.
 
