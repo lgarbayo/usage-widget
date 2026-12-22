@@ -12,7 +12,11 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 tests/test_client.py linux/t3_usage_tray.py
   macos:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-26-intel]  # Apple Silicon e Intel
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - run: ./macos/build.sh
