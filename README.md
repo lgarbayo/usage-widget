@@ -1,6 +1,6 @@
 # Usage Widget
 
-Mini app para la bandeja del sistema que muestra el uso de todas las cuentas conectadas a T3 Code (Claude, Antigravity, etc.) en un solo sitio. Funciona en Windows, Linux y macOS.
+Mini app para la bandeja del sistema que muestra el uso de todas las cuentas conectadas a T3 Code (Claude, Antigravity, etc.) en un solo sitio. Funciona en Windows, Linux y macOS. También hay un [widget para iPhone](#widget-para-iphone), que va por separado.
 
 | Windows | macOS | Linux |
 | :---: | :---: | :---: |
@@ -58,7 +58,31 @@ open macos/T3UsageTray.app
 
 Puedes mover `T3UsageTray.app` a Aplicaciones; hazlo antes de activar **Iniciar con la sesión**. La primera vez macOS pide permiso para las notificaciones.
 
+## Widget para iPhone
+
+<img src="docs/iphone.png" width="560" alt="El widget en sus tres tamaños, con dos y con cuatro cuentas">
+
+<sub>Imagen simulada con datos de ejemplo.</sub>
+
+Enseña en la pantalla de inicio o de bloqueo el uso de hasta cuatro cuentas de Claude, Codex, GitHub Copilot y Antigravity. No depende de T3 Code ni de la app de bandeja. Necesita:
+
+- Un iPhone con iOS 17 o posterior y la app gratuita [Scriptable](https://apps.apple.com/app/id1405459188).
+- Una máquina siempre encendida (Linux o macOS) que lea las cuentas cada 15 minutos y sirva el resultado por HTTPS.
+
+En esa máquina:
+
+```sh
+cd iphone
+python3 configure.py
+```
+
+Al terminar escribe un enlace: ábrelo en el iPhone y sigue los pasos. Los requisitos de cada proveedor y qué hacer si algo falla están en [iphone/README.md](iphone/README.md).
+
+Es el proyecto [UsageWidget](https://github.com/igarbayo/UsageWidget) de igarbayo, con licencia [MIT](iphone/LICENSE).
+
 ## Cómo obtiene los datos
+
+Esto vale para la app de bandeja; el widget de iPhone [lee las cuentas de otra forma](iphone/README.md#cómo-funciona).
 
 Lee las mismas cifras que T3 Code ya recoge, pidiéndoselas a su servidor local (`127.0.0.1:3773`) por WebSocket (`server.getConfig`). Para ello crea con la CLI de T3 Code (`t3 auth session issue`) un token de **solo lectura** (`orchestration:read`) llamado "Bandeja de uso", válido un año, y lo guarda en:
 
@@ -77,4 +101,10 @@ Las versiones de Linux y macOS aceptan `--print`, que escribe el uso en la termi
 ```sh
 python3 tests/test_client.py linux/t3_usage_tray.py
 python3 tests/test_client.py macos/T3UsageTray.app/Contents/MacOS/T3UsageTray
+```
+
+El widget de iPhone tiene sus propias pruebas:
+
+```sh
+python3 -m unittest discover -s iphone/tests
 ```
