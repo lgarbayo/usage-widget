@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>UsageWidget</title>
+<style>
+:root{color-scheme:light dark;--ink:#000;--page:#fff;--quiet:#ececf0;--blue:#0062cc}
+@media(prefers-color-scheme:dark){:root{--ink:#fff;--page:#000;--quiet:#2c2c2e;--blue:#0a6fe0}}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#8e8e93 transparent}
+html{scrollbar-gutter:stable}
+body{font:17px/1.45 -apple-system,system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:24px 20px 40px;color:var(--ink);background:var(--page)}
+h1{font-size:28px;line-height:1.2;margin:0 0 24px}
+ol{margin:0;padding:0 0 0 28px}
+li{margin:0 0 24px;padding-left:4px}
+li::marker{font-weight:600}
+button,a{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;font:600 17px/1.3 -apple-system,system-ui,sans-serif;text-align:center;text-decoration:none;color:var(--ink);background:var(--quiet);cursor:pointer}
+button{color:#fff;background:var(--blue)}
+button:active,a:active{opacity:.7}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+<h1 data-t="title"></h1>
+<ol>
+<li><span data-t="get"></span><a href="https://apps.apple.com/app/id1405459188" data-t="store"></a></li>
+<li><span data-t="copy"></span><button id="copy" type="button" data-t="copyButton" aria-live="polite"></button></li>
+<li><span data-t="paste"></span><a href="scriptable:///add" data-t="open"></a></li>
+<li data-t="add"></li>
+<li data-t="pick"></li>
+</ol>
+<p data-t="some"></p>
+<script>
+const language = "__LANGUAGE__";
+const texts = {
+  en: { title: "Put the widget on your iPhone", get: "Install Scriptable. It is free.", store: "Open App Store", copy: "Copy the script.", copyButton: "Copy script", copied: "Copied", failed: "Not copied, try again",
+    paste: "Create a script in Scriptable, paste, name it Usage and run it. The widget with your accounts should appear.", open: "Open Scriptable",
+    add: "On the Home Screen, touch and hold an empty area. Tap Edit, Add Widget and Scriptable.", pick: "Touch and hold the widget, tap Edit Widget and choose Usage in Script.",
+    some: "To show only some accounts, write their names in Parameter, separated by commas." },
+  es: { title: "Pon el widget en tu iPhone", get: "Instala Scriptable. Es gratis.", store: "Abrir App Store", copy: "Copia el script.", copyButton: "Copiar script", copied: "Copiado", failed: "No se ha copiado, prueba otra vez",
+    paste: "Crea un script en Scriptable, pega, ponle de nombre Usage y ejecútalo. Debe salir el widget con tus cuentas.", open: "Abrir Scriptable",
+    add: "En la pantalla de inicio, mantén pulsado un hueco. Toca Editar, Añadir widget y Scriptable.", pick: "Mantén pulsado el widget, toca Editar widget y elige Usage en Script.",
+    some: "Para ver solo algunas cuentas, escribe sus nombres en Parameter, separados por comas." },
+};
+const t = texts[language] ?? texts.en;
+document.documentElement.lang = texts[language] ? language : "en";
+for (const e of document.querySelectorAll("[data-t]")) e.textContent = t[e.dataset.t];
+
+// Loaded beforehand: Safari only lets a page copy right after the tap
+let script = "";
+const load = () => fetch("widget.js", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((x) => (script = x)).catch(() => {});
+load();
+const button = document.getElementById("copy");
+button.onclick = async () => {
+  try {
+    if (!script) throw new Error("not loaded");
+    await navigator.clipboard.writeText(script);
+    button.textContent = t.copied;
+  } catch {
+    button.textContent = t.failed;
+    load();
+  }
+};
+</script>
+</html>
